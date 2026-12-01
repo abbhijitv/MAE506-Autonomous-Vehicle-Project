@@ -66,7 +66,7 @@ end
 
 % PID speed tracking
 fig = figure('WindowStyle', 'normal', 'Visible', 'off', 'HandleVisibility', 'off', 'Tag', 'MAE506Comparison');
-ax = axes('Parent', fig);
+ax = axes('Parent', fig, 'ColorOrder', [0 0.35 0.65; 0.8 0.25 0; 0.1 0.5 0.2]);
 plot(ax, results.pid.t, results.pid.reference, '--', 'LineWidth', 1.5);
 hold(ax, 'on');
 plot(ax, results.pid.t, results.pid.x(:, 1), 'LineWidth', 1.5);
@@ -79,7 +79,7 @@ save_plot(fig, ax, results.plot_files{1});
 
 % state-feedback speed tracking
 fig = figure('WindowStyle', 'normal', 'Visible', 'off', 'HandleVisibility', 'off', 'Tag', 'MAE506Comparison');
-ax = axes('Parent', fig);
+ax = axes('Parent', fig, 'ColorOrder', [0 0.35 0.65; 0.8 0.25 0; 0.1 0.5 0.2]);
 plot(ax, results.state_feedback.t, results.state_feedback.reference, '--', 'LineWidth', 1.5);
 hold(ax, 'on');
 plot(ax, results.state_feedback.t, results.state_feedback.x(:, 1), 'LineWidth', 1.5);
@@ -92,7 +92,7 @@ save_plot(fig, ax, results.plot_files{2});
 
 % controller speed comparison
 fig = figure('WindowStyle', 'normal', 'Visible', 'off', 'HandleVisibility', 'off', 'Tag', 'MAE506Comparison');
-ax = axes('Parent', fig);
+ax = axes('Parent', fig, 'ColorOrder', [0 0.35 0.65; 0.8 0.25 0; 0.1 0.5 0.2]);
 plot(ax, results.pid.t, results.pid.reference, ':', 'LineWidth', 1.5);
 hold(ax, 'on');
 plot(ax, results.pid.t, results.pid.x(:, 1), 'LineWidth', 1.5);
@@ -106,7 +106,7 @@ save_plot(fig, ax, results.plot_files{3});
 
 % open-loop comparison
 fig = figure('WindowStyle', 'normal', 'Visible', 'off', 'HandleVisibility', 'off', 'Tag', 'MAE506Comparison');
-ax = axes('Parent', fig);
+ax = axes('Parent', fig, 'ColorOrder', [0 0.35 0.65; 0.8 0.25 0; 0.1 0.5 0.2]);
 plot(ax, results.open_loop.t, results.open_loop.x(:, 1), 'LineWidth', 1.5);
 hold(ax, 'on');
 plot(ax, results.state_feedback.t, results.state_feedback.x(:, 1), '--', 'LineWidth', 1.5);
@@ -120,7 +120,7 @@ save_plot(fig, ax, results.plot_files{4});
 
 % commanded force comparison
 fig = figure('WindowStyle', 'normal', 'Visible', 'off', 'HandleVisibility', 'off', 'Tag', 'MAE506Comparison');
-ax = axes('Parent', fig);
+ax = axes('Parent', fig, 'ColorOrder', [0 0.35 0.65; 0.8 0.25 0; 0.1 0.5 0.2]);
 plot(ax, results.pid.t, results.pid.u, 'LineWidth', 1.5);
 hold(ax, 'on');
 plot(ax, results.state_feedback.t, results.state_feedback.u, '--', 'LineWidth', 1.5);
@@ -170,7 +170,7 @@ results.linearized.overshoot = max(0, 100*(max((linear_speed - cfg.v0)/linear_ch
 
 % plot linear response
 fig = figure('WindowStyle', 'normal', 'Visible', 'off', 'HandleVisibility', 'off', 'Tag', 'MAE506Comparison');
-ax = axes('Parent', fig);
+ax = axes('Parent', fig, 'ColorOrder', [0 0.35 0.65; 0.8 0.25 0; 0.1 0.5 0.2]);
 plot(ax, linear_t, cfg.v_ref*ones(size(linear_t)), '--', 'LineWidth', 1.5);
 hold(ax, 'on');
 plot(ax, linear_t, linear_speed, 'LineWidth', 1.5);
@@ -263,9 +263,23 @@ next = x + dt*(k1 + 2*k2 + 2*k3 + k4)/6;
 end
 
 function save_plot(fig, target, filename)
+% report plot styling
+set(fig, 'Color', 'white');
+set(target, 'Color', 'white', 'XColor', 'black', 'YColor', 'black', ...
+    'FontSize', 14, 'GridColor', [0.8 0.8 0.8], 'GridAlpha', 1, ...
+    'MinorGridColor', [0.9 0.9 0.9], 'MinorGridAlpha', 1);
+set(findall(target, 'Type', 'text'), 'Color', 'black');
+set(target.Title, 'FontSize', 18);
+set(target.Subtitle, 'FontSize', 13);
+set(target.XLabel, 'FontSize', 16);
+set(target.YLabel, 'FontSize', 16);
+set(findall(target, 'Type', 'line'), 'LineWidth', 2.2);
+set(findall(target, 'Type', 'constantline'), 'Color', 'black', 'LineWidth', 1.5, 'FontSize', 13);
+set(findall(fig, 'Type', 'legend'), 'Color', 'white', 'TextColor', 'black', ...
+    'EdgeColor', [0.6 0.6 0.6], 'FontSize', 13);
 drawnow nocallbacks;
 assert(isgraphics(fig, 'figure'), 'Figure was closed before export.');
-exportgraphics(target, filename, 'Resolution', 300);
+exportgraphics(target, filename, 'Resolution', 300, 'BackgroundColor', 'white');
 if batchStartupOptionUsed
     close(fig);
 else
